@@ -1,4 +1,5 @@
 B站链接： 【我做了一个更完美的国产开源「OpenClaw」——你不再需要部署龙虾！隆重介绍 OpenHanako】https://www.bilibili.com/video/BV11SwuzoEVf?vd_source=709067f753bf6762d2b3c439e1927201
+
 项目仓库：https://github.com/liliMozi/openhanako
 
 ## 一句话判断
