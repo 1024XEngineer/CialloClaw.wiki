@@ -1,5 +1,5 @@
 # 主动协助机制
-## 多类系统的主动协助机制类比与迁移到桌面 Agent 的研究报告
+## 多类系统的主动协助机制类比与迁移到桌面 Agent
 ### 来源：
 https://github.com/1024XEngineer/CialloClaw/issues/78
 
