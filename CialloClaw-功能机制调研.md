@@ -1,4 +1,4 @@
-# 主动协助机制
+# 一、主动协助机制
 ## 多类系统的主动协助机制类比与迁移到桌面 Agent
 ### 来源：
 https://github.com/1024XEngineer/CialloClaw/issues/78
@@ -54,7 +54,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/79
 
 ---
 
-# 轻量化机制
+# 二、轻量化机制
 ## 当前市面上的轻量化 Agent 产品
 ### 来源：
 https://github.com/1024XEngineer/CialloClaw/issues/104
@@ -89,7 +89,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/104
 
 ---
 
-# 桌面级机制
+# 三、桌面级机制
 ## 桌面级通用智能体助手产品
 ### 来源：
 https://github.com/1024XEngineer/CialloClaw/issues/106
@@ -124,7 +124,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/106
 
 ---
 
-# 悬浮球机制
+# 四、悬浮球机制
 ## 动态悬浮球前端实现
 
 ### 来源：
@@ -164,7 +164,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/75
 
 ---
 
-# 语音助手机制
+# 五、语音助手机制
 ## 语音助手竞品与用户舆情 
 ### 来源：
 https://github.com/1024XEngineer/CialloClaw/issues/102
@@ -174,7 +174,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/102
 
 ---
 
-# 对话框机制
+# 六、对话框机制
 ## 桌面 Agent 中对话框的必要性与保留边界
 
 ### 来源：
