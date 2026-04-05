@@ -174,7 +174,7 @@ https://github.com/1024XEngineer/CialloClaw/issues/102
 
 ---
 
-# 六、对话框机制
+# 六、对话机制
 ## 桌面 Agent 中对话框的必要性与保留边界
 
 ### 来源：
@@ -254,3 +254,50 @@ https://github.com/1024XEngineer/CialloClaw/issues/97
 ### 总结：
 
 桌面 Agent 不该把“结果先说给你听”，而应该优先“把结果直接交给系统里的正确对象”，聊天框只剩兜底，不再是主舞台。
+
+---
+
+可以，下面给你一版**短的、能直接续加到上面 wiki** 的写法，风格尽量贴近你给的那页：
+
+---
+
+# 七、记忆系统机制
+
+### 来源：
+
+* https://github.com/1024XEngineer/CialloClaw/issues/114
+
+### 总结：
+
+记忆系统不是对话缓存，而是 Agent 的长期认知系统。目标是在本地完成用户信息的分层沉淀、压缩存储和智能召回，用来支撑个性化理解、连续任务执行、主动服务和长期陪伴。系统默认本地存储，可随时一键关闭；关闭后仅保留运行时最小上下文，不再形成长期记忆。
+
+当前采用的记忆结构如下：
+
+```text
+memory/
+  user.md
+  recent_detail.json
+  tasks.json
+  task_strategies.json
+  events/
+    YYYY-MM-DD.jsonl
+```
+
+其中：
+
+* `user.md`：存用户画像，记录长期稳定的偏好、习惯、长期关注点和帮助偏好
+* `recent_detail.json`：存最近时间窗口内的原文级细节记忆，作为短期热区
+* `tasks.json`：存当前有效任务表，记录任务当前状态、阶段、下一步动作和定时任务信息
+* `task_strategies.json`：存镜子机制学习出的任务帮助策略，用于相似任务时给出建议、提示或半自动工作流
+* `events/YYYY-MM-DD.jsonl`：存长期事件记忆，记录从细节中提炼出的结构化摘要事件 
+
+整体流程是：
+
+1. 用户交互、Agent 回复、工具调用等内容，先写入 `recent_detail.json`
+2. 若与任务相关，则同步更新 `tasks.json`
+3. 对有长期价值的内容进行压缩提炼，写入 `events/YYYY-MM-DD.jsonl`
+4. 镜子机制周期性回顾 `recent_detail.json`、`tasks.json` 和 `events/`，学习用户在某类任务中的习惯，并更新 `user.md` 与 `task_strategies.json`
+5. 后续遇到相似任务时，系统先识别任务类型，再结合历史策略给出更符合用户习惯的帮助方式 
+
+这套机制的核心不是“记更多”，而是：
+**在本地可控的前提下，把最近细节、长期事件、当前任务和用户习惯连接起来，让 Agent 在未来任务中更懂用户，也更会帮助用户。** 
