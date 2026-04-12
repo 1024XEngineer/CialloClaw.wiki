@@ -67,3 +67,39 @@ https://github.com/1024XEngineer/CialloClaw/issues/59
 * 只有在目标商店或分发方式真正要求时，再加上去
 
 ---
+
+# 用 Go 实现 Agent 过程展示：SSE事件流 + 可视化执行轨迹
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/66
+## 总结
+整体采用 事件驱动 UI + SSE 事件流驱动的执行过程展示：前端通过 SSE 订阅执行事件，实时渲染步骤进度、工具调用摘要、引用和推理摘要。展示重点是“证据驱动的执行轨迹”，而不是暴露原始推理文本。
+
+---
+
+# 频链接自动总结技术方案选型
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/62
+## 总结
+推荐方案：
+Go 负责任务编排与服务暴露 + yt-dlp+ Python ASR Worker（faster-whisper）+ LLM。
+
+其中工程落地时，优先参考 AI-Video-Transcriber 的整体处理链路作为实现思路，再结合 Tuzfucius 的 B 站字幕实现做增强，最终由 Go 统一对外暴露服务。
+
+---
+
+# 开箱即用的实现方式和相关技术栈推荐
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/63
+## 总结
+Koishi 的“开箱即用”并不是把所有能力都塞进核心代码，而是通过一条顺滑的默认路径，把启动流程、配置系统、插件加载、控制台体验串联起来：
+
+使用 koishi start 读取配置并启动应用
+通过 npm init koishi@latest 创建模板项目后即可直接运行
+默认自动打开 Web 控制台
+大多数能力通过插件提供，并可在控制台内安装、启用与配置
+从实现上看，这套体验主要由三层构成：
+
+CLI 启动层：负责命令解析、环境变量注入、worker 拉起与守护重启
+Worker 运行层：负责读取配置、准备日志与运行参数、创建应用并启动
+Loader 配置层：负责自动发现配置文件、加载 .env、解析插件树、支持热重载与配置回写
+
