@@ -1,3 +1,36 @@
+# 技术栈相关调研
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/117
+## 总结
+已经确定采用的整体技术栈方向
+
+---
+
+# 桌面壳和框架技术栈选择
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/118
+## 总结
+Electron + Vue/React：S 级推荐
+Tauri 2 + Vue/React：A 级推荐
+NW.js + Vue/React：B 级推荐
+
+---
+
+# 前端技术栈
+## 来源
+https://github.com/1024XEngineer/CialloClaw/issues/128
+## 总结
+原来的主方向是对的，但要更坚决地站到“轻交互桌面 Agent”这一边。
+
+所以最终不是“换一套栈”，而是：
+
+保留主方向
+抬高 Radix + Floating UI + Zustand + Typed JSON-RPC Client 的地位
+降低 Antd/Arco/重后台思路的权重
+把多入口分包和统一调用层提升为硬原则
+
+---
+
 # 渐进式披露的SKILL系统设计
 ## 来源
 https://github.com/1024XEngineer/CialloClaw/issues/6
