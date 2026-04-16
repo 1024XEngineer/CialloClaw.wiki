@@ -5,22 +5,15 @@
 本文档定义 CialloClaw 的正式协议边界，覆盖：
 
 - JSON-RPC 2.0 通信规则
-
 - 方法集合与生命周期
-
 - Notification / Subscription 事件
-
 - 正式状态枚举
-
 - 正式错误码
-
 - 请求 / 响应结构
-
 - stable 接口详细定义
-
 - planned 接口预留约束
 
-  本文档与 `/packages/protocol/rpc`、`/packages/protocol/types`、`/packages/protocol/schemas` 保持一致。若冲突，以仓库真源为准，随后回写本文档。
+本文档与 `/packages/protocol/rpc`、`/packages/protocol/types`、`/packages/protocol/schemas` 保持一致。若冲突，以仓库真源为准，随后回写本文档。
 
 ---
 
@@ -59,17 +52,13 @@
 协议接入层在运行时承担三类职责：
 
 - **JSON-RPC 2.0 Server**：作为前后端唯一稳定边界，负责解析请求、返回响应、生成标准错误结构。
-
 - **Session / Task 接口承接**：把前端的输入、确认、查询、控制请求统一收口到 `task` 主对象体系，而不是让前端直接面向 `run / step / event`。
-
 - **订阅 / 通知 / 事件流**：向前端推送 `task.updated`、`delivery.ready`、`approval.pending` 以及插件运行态事件，保证仪表盘、任务详情和安全卫士能同步刷新。
 
-  接口接入层的设计边界是：
+接口接入层的设计边界是：
 
 - 前端不得跳过接口接入层去调用 worker / sidecar / plugin；
-
 - worker / sidecar / plugin 的结果必须先进入 `tool_call / event / delivery_result` 链，再通过接口层向前端暴露；
-
 - 接口层只做协议承接、结构校验和对象分发，不在这一层承载具体业务决策。
 
 
@@ -356,25 +345,17 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 ### 6.1 分段
 
 - `0`：成功
-
 - `1001xxx`：Task / Session / Run / Step
-
 - `1002xxx`：协议与参数
-
 - `1003xxx`：工具调用
-
 - `1004xxx`：权限与风险
-
 - `1005xxx`：存储与数据库
-
 - `1006xxx`：worker / sidecar / plugin
-
 - `1007xxx`：系统与平台
 
-  当前仓库错误码真源 `packages/protocol/errors/codes.ts` 已正式登记到 `1007xxx`。此外，为后续功能扩展预留：
+当前仓库错误码真源 `packages/protocol/errors/codes.ts` 已正式登记到 `1007xxx`。此外，为后续功能扩展预留：
 
 - `1008xxx`：模型与前馈配置
-
 - `1009xxx`：评估与人工升级
 
 ### 6.2 如何理解错误段
@@ -489,6 +470,7 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 - `agent.input.submit`
 - `agent.task.start`
+- `agent.task.confirm`
 - `agent.recommendation.get`
 - `agent.recommendation.feedback.submit`
 
@@ -541,8 +523,9 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 - **悬浮球单击 / 双击 / 长按 / 上滑 / 下滑 / 悬停** 属于前端交互动作，本地先进入前端状态机，再映射到 `agent.input.submit`、`agent.task.start` 或本地 UI 行为。
 - **文本选中承接、文件拖拽承接、错误信息承接** 统一收敛到 `agent.task.start`。
+- **意图确认与纠偏** 统一使用 `agent.task.confirm`，用于采纳系统猜测或覆盖为用户修正后的意图。
 - 气泡置顶 / 删除 / 恢复：优先作为前端局部能力，必要时再引出设置或历史管理接口
-- **主动推荐与反馈** 统一使用 `agent.recommendation.get` 和 `agent.recommendation.feedback.submit`。`
+- **主动推荐与反馈** 统一使用 `agent.recommendation.get` 和 `agent.recommendation.feedback.submit`。
 - **任务成果列表、产物打开与最终交付打开** 统一使用 `agent.task.artifact.*` 与 `agent.delivery.open`。
 - 长结果自动分流：由交付内核决定，不新增方法
 - 一键中断：复用 `agent.task.control`
@@ -688,22 +671,22 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.task.start 入参说明
 
-| 字段                       | 中文说明                           |
-| -------------------------- | ---------------------------------- |
-| `request_meta.trace_id`    | 请求链路追踪 ID                    |
-| `request_meta.client_time` | 前端发起时间                       |
-| `session_id`               | 当前会话 ID                        |
-| `source`                   | 来源位置                           |
-| `trigger`                  | 触发动作，如文本选中点击、文件拖拽 |
-| `input.type`               | 输入对象类型                       |
-| `input.text`               | 文本内容                           |
-| `input.files`              | 文件列表                           |
-| `input.error_message`      | 错误信息内容                       |
-| `input.page_context`       | 页面上下文                         |
-| `context.selection.text`   | 当前选区补充文本                   |
-| `context.files`            | 补充文件上下文                     |
-| `delivery.preferred`       | 优先交付方式                       |
-| `delivery.fallback`        | 兜底交付方式                       |
+| 字段                          | 中文说明                           |
+| ----------------------------- | ---------------------------------- |
+| `request_meta.trace_id`       | 请求链路追踪 ID                    |
+| `request_meta.client_time`    | 前端发起时间                       |
+| `session_id`                  | 当前会话 ID                        |
+| `source`                      | 来源位置                           |
+| `trigger`                     | 触发动作，如文本选中点击、文件拖拽 |
+| `input.type`                  | 输入对象类型                       |
+| `input.text`                  | 文本内容                           |
+| `input.files`                 | 文件列表                           |
+| `input.error_message`         | 错误信息内容                       |
+| `input.page_context`          | 页面上下文                         |
+| `context.selection.text`      | 当前选区补充文本                   |
+| `context.files`               | 补充文件上下文                     |
+| `delivery.preferred`          | 优先交付方式                       |
+| `delivery.fallback`           | 兜底交付方式                       |
 
 ### agent.task.start 入参示例
 
@@ -786,7 +769,109 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ---
 
-### 8.1.3 `agent.task.artifact.list`
+### 8.1.3 `agent.task.confirm`
+
+- **请求方式**：JSON-RPC 2.0
+- **接口调用时机**：
+  - 系统猜测出意图后，用户点击“确认”
+  - 用户认为系统猜错时，提交修正后的意图
+- **系统处理**：
+  - 采纳确认结果
+  - 更新任务意图
+  - 推进到正式执行阶段
+- **入参**：任务 ID、是否确认、修正后的意图
+- **出参**：更新后的任务对象、状态气泡
+
+补充约束：
+
+- `confirmed = true` 时，表示用户确认系统当前猜测的意图正确，此时 `corrected_intent` 可省略；若传入也应被忽略，不得覆盖当前意图。
+- `confirmed = false` 时，调用方应传入完整的 `corrected_intent`，后端以该对象覆盖任务当前意图后再推进执行。
+- 本接口只处理“意图确认 / 纠偏”这一承接阶段，不替代 `agent.task.control` 的暂停、继续、取消、重启控制语义。
+
+### agent.task.confirm 入参说明
+
+| 字段                         | 中文说明             |
+| ---------------------------- | -------------------- |
+| `request_meta.trace_id`      | 请求链路追踪 ID      |
+| `request_meta.client_time`   | 前端发起时间         |
+| `task_id`                    | 目标任务 ID          |
+| `confirmed`                  | 是否确认系统猜测正确 |
+| `corrected_intent.name`      | 修正后的意图名称     |
+| `corrected_intent.arguments` | 修正后的意图参数     |
+
+### agent.task.confirm 入参示例
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "req_confirm_001",
+  "method": "agent.task.confirm",
+  "params": {
+    "request_meta": {
+      "trace_id": "trace_confirm_001",
+      "client_time": "2026-04-07T10:32:00+08:00"
+    },
+    "task_id": "task_101",
+    "confirmed": false,
+    "corrected_intent": {
+      "name": "rewrite",
+      "arguments": {
+        "tone": "professional",
+        "length": "short"
+      }
+    }
+  }
+}
+```
+
+### agent.task.confirm 出参说明
+
+| 字段                  | 中文说明         |
+| --------------------- | ---------------- |
+| `data.task.task_id`   | 任务 ID          |
+| `data.task.status`    | 更新后的任务状态 |
+| `data.task.intent`    | 生效后的任务意图 |
+| `data.task.current_step` | 当前步骤      |
+| `data.bubble_message` | 状态提示气泡     |
+
+### agent.task.confirm 出参示例
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "req_confirm_001",
+  "result": {
+    "data": {
+      "task": {
+        "task_id": "task_101",
+        "status": "processing",
+        "intent": {
+          "name": "rewrite",
+          "arguments": {
+            "tone": "professional",
+            "length": "short"
+          }
+        },
+        "current_step": "generate_output"
+      },
+      "bubble_message": {
+        "bubble_id": "bubble_102",
+        "task_id": "task_101",
+        "type": "status",
+        "text": "已按新的要求开始处理"
+      }
+    },
+    "meta": {
+      "server_time": "2026-04-07T10:32:01+08:00"
+    },
+    "warnings": []
+  }
+}
+```
+
+---
+
+### 8.1.4 `agent.task.artifact.list`
 
 - **请求方式**：JSON-RPC 2.0
 - **接口调用时机**：
@@ -867,7 +952,7 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ---
 
-### 8.1.4 `agent.task.artifact.open`
+### 8.1.5 `agent.task.artifact.open`
 
 - **请求方式**：JSON-RPC 2.0
 - **接口调用时机**：
@@ -905,11 +990,11 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.task.artifact.open 出参说明
 
-| 字段                    | 中文说明         |
-| ----------------------- | ---------------- |
-| `data.artifact`         | 目标产物对象     |
-| `data.delivery_result`  | 交付结果         |
-| `data.open_action`      | 最终打开动作     |
+| 字段                  | 中文说明         |
+| --------------------- | ---------------- |
+| `data.artifact`       | 目标产物对象     |
+| `data.delivery_result`| 交付结果         |
+| `data.open_action`    | 最终打开动作     |
 | `data.resolved_payload` | 解析后的打开载荷 |
 
 ### agent.task.artifact.open 出参示例
@@ -951,7 +1036,7 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ---
 
-### 8.1.5 `agent.delivery.open`
+### 8.1.6 `agent.delivery.open`
 
 - **请求方式**：JSON-RPC 2.0
 - **接口调用时机**：
@@ -1030,7 +1115,7 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ---
 
-### 8.1.6 `agent.recommendation.get`
+### 8.1.7 `agent.recommendation.get`
 
 - **请求方式**：JSON-RPC 2.0
 - **接口调用时机**：
@@ -1044,13 +1129,13 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.recommendation.get 入参说明
 
-| 字段                     | 中文说明                                  |
-| ------------------------ | ----------------------------------------- |
-| `source`                 | 来源位置                                  |
+| 字段                     | 中文说明                           |
+| ------------------------ | ---------------------------------- |
+| `source`                 | 来源位置                           |
 | `scene`                  | 当前场景，取值来自 `recommendation_scene` |
-| `context.page_title`     | 页面标题                                  |
-| `context.app_name`       | 宿主应用                                  |
-| `context.selection_text` | 当前选中文本                              |
+| `context.page_title`     | 页面标题                           |
+| `context.app_name`       | 宿主应用                           |
+| `context.selection_text` | 当前选中文本                       |
 
 ### agent.recommendation.get 入参示例
 
@@ -1114,7 +1199,7 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ---
 
-### 8.1.7 `agent.recommendation.feedback.submit`
+### 8.1.8 `agent.recommendation.feedback.submit`
 
 - **请求方式**：JSON-RPC 2.0
 - **接口调用时机**：用户对推荐点击喜欢、不喜欢、忽略
@@ -1124,9 +1209,9 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.recommendation.feedback.submit 入参说明
 
-| 字段                | 中文说明                                     |
-| ------------------- | -------------------------------------------- |
-| `recommendation_id` | 推荐项 ID                                    |
+| 字段                | 中文说明                     |
+| ------------------- | ---------------------------- |
+| `recommendation_id` | 推荐项 ID                    |
 | `feedback`          | 反馈结果，取值来自 `recommendation_feedback` |
 
 ### agent.recommendation.feedback.submit 入参示例
@@ -1184,13 +1269,13 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.task.list 入参说明
 
-| 字段         | 中文说明                             |
-| ------------ | ------------------------------------ |
+| 字段         | 中文说明                         |
+| ------------ | -------------------------------- |
 | `group`      | 列表分组，取值来自 `task_list_group` |
-| `limit`      | 每页条数                             |
-| `offset`     | 偏移量                               |
-| `sort_by`    | 排序字段                             |
-| `sort_order` | 排序方向                             |
+| `limit`      | 每页条数                         |
+| `offset`     | 偏移量                           |
+| `sort_by`    | 排序字段                         |
+| `sort_order` | 排序方向                         |
 
 ### agent.task.list 入参示例
 
@@ -1265,23 +1350,16 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 ### 8.2.2 `agent.task.detail.get`
 
 - **请求方式**：JSON-RPC 2.0
-
 - **接口调用时机**：用户进入任务详情页时
-
 - **系统处理**：返回任务头部、时间线、成果、记忆引用、安全摘要与单个正式安全锚点
-
 - **入参**：任务 ID
-
 - **出参**：任务详情对象
 
-  补充约束：
+补充约束：
 
 - `approval_request` 是任务详情里的单个安全锚点，只在当前任务处于 `waiting_auth` 且仍持有活跃正式授权对象时返回；否则返回 `null`。
-
 - 该字段只服务当前 task 的详情承接，不替代 `agent.security.pending.list` 对全局待确认项的聚合查询。
-
 - `security_summary.pending_authorizations` 在任务详情中收敛为 `0 | 1`，仅反映当前 task 是否存在这一个活跃安全锚点。
-
 - `security_summary.latest_restore_point` 的正式类型为 `RecoveryPoint | null`。
 
 ### agent.task.detail.get 入参说明
@@ -1309,14 +1387,14 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.task.detail.get 出参说明
 
-| 字段                     | 中文说明               |
-| ------------------------ | ---------------------- |
-| `data.task`              | 任务基础信息           |
-| `data.timeline`          | 步骤时间线             |
-| `data.artifacts`         | 产出物列表             |
-| `data.mirror_references` | 命中的镜子记忆         |
+| 字段                     | 中文说明       |
+| ------------------------ | -------------- |
+| `data.task`              | 任务基础信息   |
+| `data.timeline`          | 步骤时间线     |
+| `data.artifacts`         | 产出物列表     |
+| `data.mirror_references` | 命中的镜子记忆 |
 | `data.approval_request`  | 当前任务的正式安全锚点 |
-| `data.security_summary`  | 安全摘要               |
+| `data.security_summary`  | 安全摘要       |
 
 其中 `data.timeline` 条目对应对外 `task_step` / `task_steps` 视图对象，不直接暴露内核 `step` / `steps`。
 
@@ -1408,11 +1486,11 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.task.control 入参说明
 
-| 字段        | 中文说明                                 |
-| ----------- | ---------------------------------------- |
-| `task_id`   | 目标任务 ID                              |
+| 字段        | 中文说明     |
+| ----------- | ------------ |
+| `task_id`   | 目标任务 ID  |
 | `action`    | 控制动作，取值来自 `task_control_action` |
-| `arguments` | 动作附加参数                             |
+| `arguments` | 动作附加参数 |
 
 ### agent.task.control 入参示例
 
@@ -1697,11 +1775,11 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.notepad.list 入参说明
 
-| 字段     | 中文说明                         |
-| -------- | -------------------------------- |
+| 字段     | 中文说明 |
+| -------- | -------- |
 | `group`  | 事项分组，取值来自 `todo_bucket` |
-| `limit`  | 每页条数                         |
-| `offset` | 偏移量                           |
+| `limit`  | 每页条数 |
+| `offset` | 偏移量   |
 
 ### agent.notepad.list 入参示例
 
@@ -1805,12 +1883,12 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.notepad.convert_to_task 出参说明
 
-| 字段                    | 中文说明                |
-| ----------------------- | ----------------------- |
-| `data.task.task_id`     | 新任务 ID               |
-| `data.task.title`       | 任务标题                |
+| 字段                    | 中文说明              |
+| ----------------------- | --------------------- |
+| `data.task.task_id`     | 新任务 ID             |
+| `data.task.title`       | 任务标题              |
 | `data.task.source_type` | 来源类型，通常为 `todo` |
-| `data.task.status`      | 初始任务状态            |
+| `data.task.status`      | 初始任务状态          |
 
 ### agent.notepad.convert_to_task 出参示例
 
@@ -1938,10 +2016,10 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.dashboard.input.start 入参说明
 
-| 字段         | 中文说明                           |
-| ------------ | ---------------------------------- |
-| `session_id` | 当前会话标识                       |
-| `input_mode` | 输入模式，`voice / text`           |
+| 字段         | 中文说明                         |
+| ------------ | -------------------------------- |
+| `session_id` | 当前会话标识                     |
+| `input_mode` | 输入模式，`voice / text`         |
 | `input_text` | 用户最终文本，语音输入需先完成转写 |
 
 ### agent.dashboard.input.start 入参示例
@@ -2396,11 +2474,11 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.security.restore_points.list 入参说明
 
-| 字段      | 中文说明      |
-| --------- | ------------- |
-| `task_id` | 可选的任务 ID |
-| `limit`   | 每页条数      |
-| `offset`  | 分页偏移      |
+| 字段      | 中文说明        |
+| --------- | --------------- |
+| `task_id` | 可选的任务 ID   |
+| `limit`   | 每页条数        |
+| `offset`  | 分页偏移        |
 
 ### agent.security.restore_points.list 入参示例
 
@@ -2476,10 +2554,10 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.security.restore.apply 入参说明
 
-| 字段                | 中文说明      |
-| ------------------- | ------------- |
-| `task_id`           | 可选的任务 ID |
-| `recovery_point_id` | 目标恢复点 ID |
+| 字段                | 中文说明       |
+| ------------------- | -------------- |
+| `task_id`           | 可选的任务 ID  |
+| `recovery_point_id` | 目标恢复点 ID  |
 
 ### agent.security.restore.apply 入参示例
 
@@ -2501,13 +2579,13 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.security.restore.apply 出参说明
 
-| 字段                  | 中文说明                                       |
-| --------------------- | ---------------------------------------------- |
+| 字段                  | 中文说明         |
+| --------------------- | ---------------- |
 | `data.applied`        | 当前阶段是否已完成恢复；首次调用固定为 `false` |
-| `data.task`           | 更新后的任务对象；首次调用进入 `waiting_auth`  |
-| `data.recovery_point` | 本次使用的恢复点                               |
-| `data.audit_record`   | 恢复审计记录；首次调用通常为 `null`            |
-| `data.bubble_message` | 状态提示气泡                                   |
+| `data.task`           | 更新后的任务对象；首次调用进入 `waiting_auth` |
+| `data.recovery_point` | 本次使用的恢复点 |
+| `data.audit_record`   | 恢复审计记录；首次调用通常为 `null` |
+| `data.bubble_message` | 状态提示气泡     |
 
 ### agent.security.restore.apply 两阶段说明
 
@@ -2517,10 +2595,10 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.security.restore.apply 错误说明
 
-| 错误码    | 错误名                | 中文说明                             |
-| --------- | --------------------- | ------------------------------------ |
-| `1005001` | `SQLITE_WRITE_FAILED` | 恢复点读取或持久化存储查询失败       |
-| `1005002` | `ARTIFACT_NOT_FOUND`  | 指定恢复点不存在，或与目标任务不匹配 |
+| 错误码 | 错误名 | 中文说明 |
+| ------ | ------ | -------- |
+| `1005001` | `SQLITE_WRITE_FAILED` | 恢复点读取或持久化存储查询失败 |
+| `1005002` | `ARTIFACT_NOT_FOUND` | 指定恢复点不存在，或与目标任务不匹配 |
 
 ### agent.security.restore.apply 首次出参示例
 
@@ -2615,11 +2693,11 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.security.audit.list 入参说明
 
-| 字段      | 中文说明      |
-| --------- | ------------- |
-| `task_id` | 可选的任务 ID |
-| `limit`   | 每页条数      |
-| `offset`  | 分页偏移      |
+| 字段      | 中文说明                 |
+| --------- | ------------------------ |
+| `task_id` | 可选的任务 ID            |
+| `limit`   | 每页条数                 |
+| `offset`  | 分页偏移                 |
 
 ### agent.security.audit.list 入参示例
 
@@ -2718,12 +2796,12 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.settings.get 出参说明
 
-| 字段                            | 中文说明                           |
-| ------------------------------- | ---------------------------------- |
-| `data.settings.general`         | 通用设置                           |
-| `data.settings.floating_ball`   | 悬浮球设置                         |
-| `data.settings.memory`          | 记忆设置                           |
-| `data.settings.task_automation` | 任务与自动化设置                   |
+| 字段                            | 中文说明         |
+| ------------------------------- | ---------------- |
+| `data.settings.general`         | 通用设置         |
+| `data.settings.floating_ball`   | 悬浮球设置       |
+| `data.settings.memory`          | 记忆设置         |
+| `data.settings.task_automation` | 任务与自动化设置 |
 | `data.settings.data_log`        | 数据与日志设置（包含脱敏机密状态） |
 
 ### agent.settings.get 出参示例
@@ -2804,12 +2882,12 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 
 ### agent.settings.update 入参说明
 
-| 字段              | 中文说明                                                     |
-| ----------------- | ------------------------------------------------------------ |
-| `memory`          | 记忆设置变更                                                 |
-| `task_automation` | 任务自动化设置变更                                           |
-| `general`         | 通用设置变更                                                 |
-| `floating_ball`   | 悬浮球设置变更                                               |
+| 字段              | 中文说明           |
+| ----------------- | ------------------ |
+| `memory`          | 记忆设置变更       |
+| `task_automation` | 任务自动化设置变更 |
+| `general`         | 通用设置变更       |
+| `floating_ball`   | 悬浮球设置变更     |
 | `data_log`        | 数据与日志设置变更；允许携带临时写入 Stronghold 的 `api_key` |
 
 ### agent.settings.update 入参示例
@@ -2903,21 +2981,14 @@ Notification 只负责“状态变化推送”，不承载复杂业务命令。
 ### 9.1 事件语义
 
 - `task.updated`：任务主状态或关键摘要变化
-
 - `delivery.ready`：正式交付已可被前端承接
-
 - `approval.pending`：出现待授权动作
-
 - `plugin.updated`：插件状态变化（包括首次注册后可见的状态快照）
-
 - `plugin.metric.updated`：插件指标变化
-
 - `plugin.task.updated`：插件关联任务变化
 
-  以下命名不属于正式前端订阅事件：
-
+以下命名不属于正式前端订阅事件：
 - `plugin.registered`：插件注册属于后端内部事件，前端首次可见状态并入 `plugin.updated`
-
 - `overview.ready`：仪表盘初始化结果通过 `agent.dashboard.overview.get` 的正常响应返回
 
 ### 9.2 前端使用约束
